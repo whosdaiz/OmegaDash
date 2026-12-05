@@ -41,6 +41,10 @@ If WebKit 4.1 is not in your repos, try `gir1.2-webkit2-4.0` / `webkit2gtk3` ins
 
 ## Run
 
+### Quick launch (Windows)
+
+Double-click **`launch.vbs`** to start the app with no console window. It uses `pythonw.exe` so only the dashboard window appears, and automatically `cd`s to the project folder and prefers a `venv\` Python when one exists.
+
 Paste your Constelia API key in **Settings**. The dashboard then loads your member profile, installed scripts, cloud catalog, loot status, and the Omega `last_session` log.
 
 ## Toggle key and always on top
