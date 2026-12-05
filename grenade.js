@@ -15,7 +15,7 @@
   // Every CS2 map the radar repo covers. Variant layers (_lower, _night) are
   // levels of a map rather than maps, so they are not listed separately.
   const MAPS = [
-    "de_ancient", "de_anubis", "de_dust2", "de_inferno", "de_mirage",
+    "de_ancient", "de_anubis", "de_dust2", "de_inferno", "de_mirage", "de_cbble",
     "de_nuke", "de_overpass", "de_train", "de_vertigo",
     "de_cache", "de_dust", "cs_italy", "cs_office", "cs_shelter",
     "de_thera", "de_mills", "de_memento", "de_jura", "de_edin", "de_dogtown",
