@@ -1,0 +1,460 @@
+/*
+  Grenade helper tab.
+
+  Leans on the tokens inventory.css already shims in (--stroke, --text-2,
+  --radius-lg, --surface, --ease-out) and the card language the stats tab uses,
+  so this reads as the same app rather than a bolted-on panel.
+*/
+
+#grenades > div[hidden] { display: none !important; }
+
+.gren-intro {
+  margin: 0 0 16px;
+  color: var(--text-2);
+  font: 500 12px/1.6 Inter, ui-sans-serif, sans-serif;
+}
+.gren-intro kbd {
+  padding: 2px 6px;
+  border: 1px solid var(--stroke-2);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, .04);
+  color: #e6edf2;
+  font: 600 10px DM Mono, monospace;
+}
+
+/* ------------------------------------------------------------ map grid --- */
+
+.gren-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+}
+
+.gren-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  background: rgba(10, 14, 19, .9);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .3s ease, transform .4s var(--ease-out), box-shadow .4s var(--ease-out);
+  animation: grenRise .5s var(--ease-out) backwards;
+  animation-delay: var(--d, 0ms);
+}
+.gren-card:hover {
+  border-color: rgba(var(--accent-rgb), .3);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -22px rgba(0, 0, 0, .9);
+}
+
+/* The thumbnail doubles as the card's ambient glow. Oversized because a blur
+   would otherwise bleed transparent edges inward. */
+.gren-card-bg {
+  position: absolute;
+  inset: -40%;
+  width: 180%;
+  height: 180%;
+  object-fit: cover;
+  filter: blur(22px) saturate(1.3);
+  opacity: .26;
+  pointer-events: none;
+}
+.gren-card > :not(.gren-card-bg) { position: relative; }
+
+.gren-card-emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+}
+.gren-card-emblem b {
+  color: var(--text-3);
+  font: 700 13px Inter, ui-sans-serif, sans-serif;
+}
+.gren-card-emblem img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .6));
+}
+
+.gren-card-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.gren-card-info strong { color: #fff; font: 650 13px Inter, ui-sans-serif, sans-serif; }
+.gren-card-info small { color: var(--text-2); font: 500 10.5px Inter, ui-sans-serif, sans-serif; }
+
+.gren-count {
+  flex: none;
+  min-width: 26px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #151b22;
+  color: #66737f;
+  font: 700 11px DM Mono, monospace;
+  text-align: center;
+}
+.gren-count.is-on {
+  background: rgba(var(--accent-rgb), .12);
+  color: var(--accent);
+}
+
+.gren-card.is-empty { opacity: .5; }
+.gren-card.is-empty .gren-card-bg { filter: grayscale(1) blur(22px); opacity: .1; }
+.gren-card.is-empty .gren-card-emblem img { filter: grayscale(1); }
+
+/* --------------------------------------------------------------- header --- */
+
+.gren-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.gren-head h2 {
+  margin: 0;
+  color: #f4f7fa;
+  font: 650 19px Inter, ui-sans-serif, sans-serif;
+  letter-spacing: -.02em;
+}
+.gren-head .eyebrow { margin: 0 0 4px; }
+.gren-head-count {
+  margin-left: auto;
+  color: var(--text-3);
+  font: 500 10px DM Mono, monospace;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.gren-back { flex: none; }
+
+/* ----------------------------------------------------------- radar card --- */
+
+.gren-thumb {
+  position: relative;
+  flex: none;
+  width: 104px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  border-radius: 11px;
+  background: #080b0f;
+}
+.gren-thumb.is-big { width: 100%; border-radius: var(--radius-lg); }
+.gren-thumb img,
+.gren-thumb svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.gren-thumb img { object-fit: cover; opacity: .72; }
+.gren-thumb.is-big img { opacity: .85; }
+
+.gren-path { stroke: rgba(var(--accent-rgb), .85); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+.gren-throw { fill: var(--accent); stroke: #08110c; stroke-width: 1.5; }
+.gren-land { fill: var(--red); stroke: #16090b; stroke-width: 1.5; }
+
+.gren-uncal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 3px 6px;
+  background: rgba(8, 11, 15, .82);
+  color: var(--text-3);
+  font: 500 8px Inter, ui-sans-serif, sans-serif;
+  text-align: center;
+}
+
+/* ---------------------------------------------------------- lineup list --- */
+
+.gren-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+
+.gren-lineup {
+  display: flex;
+  gap: 13px;
+  align-items: stretch;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 15px;
+  background: var(--surface);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .3s ease, transform .4s var(--ease-out), box-shadow .4s var(--ease-out);
+  animation: grenRise .5s var(--ease-out) backwards;
+  animation-delay: var(--d, 0ms);
+}
+.gren-lineup:hover {
+  border-color: rgba(var(--accent-rgb), .3);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 32px -24px rgba(0, 0, 0, .9);
+}
+
+.gren-lineup-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+.gren-lineup-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.gren-lineup-top strong {
+  overflow: hidden;
+  color: #fff;
+  font: 650 13.5px Inter, ui-sans-serif, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gren-lineup-body small { color: var(--text-2); font: 500 10.5px Inter, ui-sans-serif, sans-serif; }
+
+.gren-pill {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .06);
+  color: var(--text-2);
+  font: 700 9px Inter, ui-sans-serif, sans-serif;
+  font-style: normal;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.gren-pill.is-smoke { background: rgba(51, 204, 119, .15); color: #52d992; }
+.gren-pill.is-flash { background: rgba(255, 214, 51, .15); color: #ffd94e; }
+.gren-pill.is-he { background: rgba(255, 68, 68, .15); color: #ff6b6b; }
+.gren-pill.is-molotov { background: rgba(255, 140, 26, .15); color: #ff9d44; }
+.gren-pill.is-decoy { background: rgba(102, 153, 204, .15); color: #80b0e0; }
+
+.gren-mods { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 1px; }
+.gren-mods i {
+  padding: 2px 6px;
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  color: var(--text-3);
+  font: 500 9px DM Mono, monospace;
+  font-style: normal;
+}
+.gren-nolanding { color: #8a6a3a; font: 500 9.5px Inter, ui-sans-serif, sans-serif; }
+
+/* --------------------------------------------------------------- editor --- */
+
+.gren-editor { display: grid; grid-template-columns: minmax(260px, 420px) minmax(0, 720px); gap: 22px; align-items: start; }
+.gren-editor-art { display: flex; flex-direction: column; gap: 10px; }
+
+.gren-legend { display: flex; gap: 16px; color: var(--text-2); font: 500 10.5px Inter, ui-sans-serif, sans-serif; }
+.gren-legend span { display: flex; align-items: center; gap: 6px; }
+.gren-legend i { width: 9px; height: 9px; border-radius: 50%; }
+.gren-key-throw { background: var(--accent); }
+.gren-key-land { background: var(--red); }
+
+/* Capped so the inputs do not stretch across a wide monitor. */
+.gren-editor-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; max-width: 720px; }
+
+.gren-field { display: flex; flex-direction: column; gap: 6px; }
+.gren-field > span {
+  color: #6e7a86;
+  font: 500 8px DM Mono, monospace;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.gren-field small { color: var(--text-3); font: 500 10px Inter, ui-sans-serif, sans-serif; }
+.gren-field input,
+.gren-field textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: #e6ecef;
+  background: #0a0f14;
+  font: 500 12.5px Inter, ui-sans-serif, sans-serif;
+  resize: vertical;
+}
+.gren-field input:focus,
+.gren-field textarea:focus {
+  outline: none;
+  border-color: rgba(var(--accent-rgb), .4);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .08);
+}
+
+.gren-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  background: var(--stroke);
+}
+.gren-details > div { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px; background: #0b1016; }
+.gren-details span {
+  color: #6e7a86;
+  font: 500 8px DM Mono, monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.gren-details b { color: #dfe6ec; font: 600 11.5px Inter, ui-sans-serif, sans-serif; }
+/* The last entry fills the row rather than leaving empty cells beside it. */
+.gren-details > div:last-child { grid-column: 1 / -1; }
+
+.gren-actions { display: flex; align-items: center; gap: 12px; }
+.gren-saved {
+  margin-right: auto;
+  color: var(--accent);
+  font: 600 10px Inter, ui-sans-serif, sans-serif;
+  opacity: 0;
+  transition: opacity .25s ease;
+}
+.gren-saved.is-on { opacity: 1; }
+
+/* ---------------------------------------------------------------- empty --- */
+
+.gren-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 54px 20px;
+  border: 1px dashed var(--stroke-2);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+.gren-empty svg { width: 34px; height: 34px; fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gren-empty strong { color: #e6edf2; font: 650 14px Inter, ui-sans-serif, sans-serif; }
+.gren-empty p { max-width: 380px; margin: 0; color: var(--text-2); font: 500 11.5px/1.6 Inter, ui-sans-serif, sans-serif; }
+
+@keyframes grenRise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+body.reduce-motion .gren-card,
+body.reduce-motion .gren-lineup { animation: none; }
+
+@media (max-width: 1100px) {
+  .gren-editor { grid-template-columns: 1fr; }
+  .gren-editor-art { max-width: 420px; }
+}
+
+/* ---------------------------------------------------- lineup replay ------ */
+/*
+  The editor loops the throw: the grenade runs the line, the effect plays where
+  it lands, then it starts again. All of it is CSS so it loops on its own, with
+  nothing to measure and no timer to stop when the tab is hidden.
+
+  Both shapes sit at the origin and are placed by a translate, with
+  transform-origin at 0 0 so the scale grows about the landing point rather
+  than the middle of the radar. --fx is the burst radius in radar units, worked
+  out from the real effect size and the map's scale.
+*/
+.gren-replay .gren-nade,
+.gren-replay .gren-trail,
+.gren-replay .gren-burst {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  opacity: 0;
+}
+
+.gren-nade {
+  fill: #eef3f7;
+  stroke: #0a0f14;
+  stroke-width: 1.5;
+  animation: grenThrow 3.6s linear infinite;
+}
+
+/* A soft halo under the grenade, so an 11 unit dot still reads once the radar
+   is scaled down into the card. */
+.gren-trail {
+  fill: rgba(var(--accent-rgb), .3);
+  animation: grenThrow 3.6s linear infinite;
+}
+
+@keyframes grenThrow {
+  0%        { transform: translate(var(--x1), var(--y1)); opacity: 0; }
+  5%        { transform: translate(var(--x1), var(--y1)); opacity: 1; }
+  42%       { transform: translate(var(--x2), var(--y2)); opacity: 1; }
+  47%       { transform: translate(var(--x2), var(--y2)); opacity: 0; }
+  100%      { transform: translate(var(--x2), var(--y2)); opacity: 0; }
+}
+
+.gren-burst { animation: grenSmoke 3.6s linear infinite; }
+
+/* Smoke blooms, sits for a while, then thins out. */
+.gren-replay.is-smoke .gren-burst { fill: #cfd8de; stroke: none; }
+@keyframes grenSmoke {
+  0%, 42% { transform: translate(var(--x2), var(--y2)) scale(0); opacity: 0; }
+  58%     { transform: translate(var(--x2), var(--y2)) scale(var(--fx)); opacity: .5; }
+  84%     { transform: translate(var(--x2), var(--y2)) scale(var(--fx)); opacity: .45; }
+  100%    { transform: translate(var(--x2), var(--y2)) scale(var(--fx)); opacity: 0; }
+}
+
+/* A flash is all at once and gone. */
+.gren-replay.is-flash .gren-burst { fill: #fff6cc; stroke: none; animation-name: grenFlash; }
+@keyframes grenFlash {
+  0%, 42% { transform: translate(var(--x2), var(--y2)) scale(0); opacity: 0; }
+  45%     { transform: translate(var(--x2), var(--y2)) scale(var(--fx)); opacity: .95; }
+  66%     { transform: translate(var(--x2), var(--y2)) scale(calc(var(--fx) * 1.3)); opacity: 0; }
+  100%    { transform: translate(var(--x2), var(--y2)) scale(0); opacity: 0; }
+}
+
+/* HE throws a ring outwards rather than a cloud. */
+.gren-replay.is-he .gren-burst { fill: rgba(255, 107, 107, .12); stroke: #ff6b6b; stroke-width: 2; animation-name: grenHe; }
+@keyframes grenHe {
+  0%, 42% { transform: translate(var(--x2), var(--y2)) scale(0); opacity: 0; }
+  46%     { transform: translate(var(--x2), var(--y2)) scale(calc(var(--fx) * .35)); opacity: 1; }
+  72%     { transform: translate(var(--x2), var(--y2)) scale(calc(var(--fx) * 1.15)); opacity: 0; }
+  100%    { transform: translate(var(--x2), var(--y2)) scale(0); opacity: 0; }
+}
+
+/* Fire spreads, then breathes while it burns. */
+.gren-replay.is-molotov .gren-burst { fill: #ff8c1a; stroke: none; animation-name: grenFire; }
+@keyframes grenFire {
+  0%, 42% { transform: translate(var(--x2), var(--y2)) scale(0); opacity: 0; }
+  54%     { transform: translate(var(--x2), var(--y2)) scale(var(--fx)); opacity: .62; }
+  66%     { transform: translate(var(--x2), var(--y2)) scale(calc(var(--fx) * .9)); opacity: .45; }
+  78%     { transform: translate(var(--x2), var(--y2)) scale(var(--fx)); opacity: .62; }
+  90%     { transform: translate(var(--x2), var(--y2)) scale(calc(var(--fx) * .93)); opacity: .45; }
+  100%    { transform: translate(var(--x2), var(--y2)) scale(var(--fx)); opacity: 0; }
+}
+
+/* A decoy just chirps where it lands. */
+.gren-replay.is-decoy .gren-burst { fill: none; stroke: #80b0e0; stroke-width: 2; animation-name: grenDecoy; }
+@keyframes grenDecoy {
+  0%, 42% { transform: translate(var(--x2), var(--y2)) scale(0); opacity: 0; }
+  50%     { transform: translate(var(--x2), var(--y2)) scale(var(--fx)); opacity: .9; }
+  62%     { transform: translate(var(--x2), var(--y2)) scale(calc(var(--fx) * 1.3)); opacity: 0; }
+  70%     { transform: translate(var(--x2), var(--y2)) scale(0); opacity: 0; }
+  78%     { transform: translate(var(--x2), var(--y2)) scale(var(--fx)); opacity: .7; }
+  90%     { transform: translate(var(--x2), var(--y2)) scale(calc(var(--fx) * 1.3)); opacity: 0; }
+  100%    { transform: translate(var(--x2), var(--y2)) scale(0); opacity: 0; }
+}
+
+body.reduce-motion .gren-replay { display: none; }
+
+/* ------------------------------------------------------ search and filter --- */
+/* Reuses the inventory tab's search box, Filters button and chips, so the two
+   tabs match; only the layout around them is local. */
+
+.gren-toolbar { margin-bottom: 12px; justify-content: flex-end; }
+.gren-filters {
+  margin-bottom: 12px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) auto minmax(0, 1fr);
+}
+.gren-filters[hidden] { display: none; }
+.gren-filters .csi-flag em {
+  margin-left: 2px;
+  color: var(--text-3);
+  font: 600 10px "DM Mono", ui-monospace, monospace;
+  font-style: normal;
+}
+.gren-filters .csi-flag.active em { color: rgba(var(--accent-rgb), .75); }
+#grenStatus { margin: 0 0 10px; }
+#grenStatus:empty { display: none; }
+.gren-empty .csi-btn { margin-top: 6px; }
+
+@media (max-width: 900px) {
+  .gren-filters { grid-template-columns: 1fr 1fr; }
+  .gren-toolbar .csi-search, .gren-toolbar .csi-search:focus-within { width: 100%; }
+}

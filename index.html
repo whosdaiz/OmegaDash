@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmegaDash</title>
+  <link rel="icon" href="icons/omegadash.ico" type="image/x-icon">
+  <link rel="icon" href="icons/omegadash.png" type="image/png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="inventory.css">
+  <link rel="stylesheet" href="stats.css">
+  <link rel="stylesheet" href="grenade.css">
+</head>
+<body class="text-slate-200 antialiased frost-nav">
+  <canvas id="bgFxCanvas" class="bg-fx" hidden aria-hidden="true"></canvas>
+  <div class="win-resize" data-edge="n"></div>
+  <div class="win-resize" data-edge="s"></div>
+  <div class="win-resize" data-edge="e"></div>
+  <div class="win-resize" data-edge="w"></div>
+  <div class="win-resize" data-edge="ne"></div>
+  <div class="win-resize" data-edge="nw"></div>
+  <div class="win-resize" data-edge="se"></div>
+  <div class="win-resize" data-edge="sw"></div>
+  <header class="titlebar">
+    <div class="titlebar-drag">
+      <span class="titlebar-mark" aria-hidden="true"><i></i><b></b></span>
+      <strong>OMEGA<span>DASH</span></strong>
+      <em>made by whosdaiz</em>
+    </div>
+    <button type="button" class="titlebar-version" id="omegaVersion" title="Omega version" aria-label="Omega version">—</button>
+    <button type="button" class="titlebar-launch" id="launchOmega">Launch Omega</button>
+    <div class="window-controls">
+      <button type="button" class="win-btn" id="winMin" aria-label="Minimize">
+        <svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg>
+      </button>
+      <button type="button" class="win-btn" id="winMax" aria-label="Maximize">
+        <svg class="win-max" viewBox="0 0 12 12"><rect x="2.25" y="2.25" width="7.5" height="7.5" rx="0.6"/></svg>
+        <svg class="win-restore" viewBox="0 0 12 12"><path d="M4 3.4h4.6V8"/><rect x="2.2" y="4.2" width="5.6" height="5.6" rx="0.5"/></svg>
+      </button>
+      <button type="button" class="win-btn close" id="winClose" aria-label="Close">
+        <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="alt-nav-hit" id="altNavHit" aria-hidden="true"></div>
+  <div class="alt-nav-wrap" id="altNavWrap">
+      <nav class="alt-nav" id="altNav" aria-label="Main navigation">
+        <div class="alt-nav-bar">
+          <div class="alt-nav-items">
+            <button type="button" class="nav-item active" data-tab="config">
+              <svg viewBox="0 0 24 24"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+              <span>Scripts</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="loot">
+              <svg viewBox="0 0 24 24"><path d="M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8Zm0 0V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2M12 10v10M4 14h16"/></svg>
+              <span>Loot</span>
+              <span class="nav-dot loot-dot" hidden></span>
+            </button>
+            <button type="button" class="nav-item" data-tab="quests">
+              <svg viewBox="0 0 24 24"><path d="M7 3.5h10a2 2 0 0 1 2 2v15l-3.2-1.8L12 20.5l-3.8-1.8L5 20.5v-15a2 2 0 0 1 2-2Z"/><path d="M9 9h6M9 13h4"/></svg>
+              <span>Quests</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="xp">
+              <svg viewBox="0 0 24 24"><path d="M12 3.5 13.8 9H19l-4.2 3.2L16.6 18 12 14.8 7.4 18l1.8-5.8L5 9h5.2L12 3.5Z"/></svg>
+              <span>XP</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="board">
+              <svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5.5A2.5 2.5 0 0 0 8 9"/><path d="M16 6h2.5A2.5 2.5 0 0 1 16 9"/><path d="M12 14v3"/><path d="M9 21h6v-4H9z"/></svg>
+              <span>Leaderboard</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="logs">
+              <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5V5Zm3 5 3 3-3 3M12 15h5"/></svg>
+              <span>Logs</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="inventory">
+              <svg viewBox="0 0 24 24"><path d="M3.5 7.6 12 3.3l8.5 4.3v8.8L12 20.7l-8.5-4.3z" /><path d="M3.5 7.6 12 11.9l8.5-4.3M12 11.9v8.8" /><path d="m7.7 5.5 8.5 4.3" /></svg>
+              <span>Inventory</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="stats">
+              <svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3" /></svg>
+              <span>CS2 stats</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="grenades">
+              <svg viewBox="0 0 24 24"><path d="M12 3.2c2.3 0 4 1.8 4 4.1 0 1.5-.6 2.4-1.2 3.3-.8 1.2-1.3 2-1.3 3.6h-3c0-1.6-.5-2.4-1.3-3.6C8.6 9.7 8 8.8 8 7.3c0-2.3 1.7-4.1 4-4.1Z"/><path d="M9.8 17h4.4M10.4 20h3.2"/></svg>
+              <span>Grenades</span>
+            </button>
+            <button type="button" class="nav-item" data-tab="settings">
+              <svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.95 19.4a1.7 1.7 0 0 0-1.88.34l-.06-.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3v-4h.08A1.7 1.7 0 0 0 4.6 8.95a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 8.95 4.6 1.7 1.7 0 0 0 9.98 3H14v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03H21v4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+              <span>Settings</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span></span><i></i></div>
+        <div>
+          <p class="brand-name">OMEGA<span>DASH</span></p>
+          <p class="brand-sub">constelia.ai</p>
+        </div>
+      </div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active" data-tab="config">
+          <svg viewBox="0 0 24 24"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+          <span>Scripts</span>
+        </button>
+        <button class="nav-item" data-tab="loot">
+          <svg viewBox="0 0 24 24"><path d="M4 10h16v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8Zm0 0V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2M12 10v10M4 14h16"/></svg>
+          <span>Loot</span>
+          <span class="nav-dot loot-dot" hidden></span>
+        </button>
+        <button class="nav-item" data-tab="quests">
+          <svg viewBox="0 0 24 24"><path d="M7 3.5h10a2 2 0 0 1 2 2v15l-3.2-1.8L12 20.5l-3.8-1.8L5 20.5v-15a2 2 0 0 1 2-2Z"/><path d="M9 9h6M9 13h4"/></svg>
+          <span>Quests</span>
+        </button>
+        <button class="nav-item" data-tab="xp">
+          <svg viewBox="0 0 24 24"><path d="M12 3.5 13.8 9H19l-4.2 3.2L16.6 18 12 14.8 7.4 18l1.8-5.8L5 9h5.2L12 3.5Z"/></svg>
+          <span>XP</span>
+        </button>
+        <button class="nav-item" data-tab="board">
+          <svg viewBox="0 0 24 24"><path d="M8 4h8v6a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5.5A2.5 2.5 0 0 0 8 9"/><path d="M16 6h2.5A2.5 2.5 0 0 1 16 9"/><path d="M12 14v3"/><path d="M9 21h6v-4H9z"/></svg>
+          <span>Leaderboard</span>
+        </button>
+        <button class="nav-item" data-tab="logs">
+          <svg viewBox="0 0 24 24"><path d="M5 5h14v14H5V5Zm3 5 3 3-3 3M12 15h5"/></svg>
+          <span>Logs</span>
+        </button>
+        <button class="nav-item" data-tab="inventory">
+          <svg viewBox="0 0 24 24"><path d="M3.5 7.6 12 3.3l8.5 4.3v8.8L12 20.7l-8.5-4.3z" /><path d="M3.5 7.6 12 11.9l8.5-4.3M12 11.9v8.8" /><path d="m7.7 5.5 8.5 4.3" /></svg>
+          <span>Inventory</span>
+        </button>
+        <button class="nav-item" data-tab="stats">
+          <svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3" /></svg>
+          <span>CS2 stats</span>
+        </button>
+        <button class="nav-item" data-tab="grenades">
+          <svg viewBox="0 0 24 24"><path d="M12 3.2c2.3 0 4 1.8 4 4.1 0 1.5-.6 2.4-1.2 3.3-.8 1.2-1.3 2-1.3 3.6h-3c0-1.6-.5-2.4-1.3-3.6C8.6 9.7 8 8.8 8 7.3c0-2.3 1.7-4.1 4-4.1Z"/><path d="M9.8 17h4.4M10.4 20h3.2"/></svg>
+          <span>Grenades</span>
+        </button>
+        <button class="nav-item" data-tab="settings">
+          <svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.95 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3v-4h.08A1.7 1.7 0 0 0 4.6 8.95a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 8.95 4.6 1.7 1.7 0 0 0 9.98 3H14v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03H21v4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="profile-dock" id="profileDock">
+        <div class="profile-sheet" id="profileSheet">
+          <div class="profile-panel" id="profilePanel"></div>
+          <button type="button" class="titlebar-launch profile-session-btn" id="profileSessionBtn">Session</button>
+        </div>
+        <div class="profile-card">
+          <button type="button" class="profile" id="profileBtn" aria-expanded="false" aria-controls="profileSheet">
+            <span class="avatar-wrap">
+              <div class="avatar" id="profileAvatar"><span id="profileAvatarInitials">—</span></div>
+            </span>
+            <div class="profile-meta">
+              <strong id="profilePersona">Loading…</strong>
+              <span id="profileProtection">Protection</span>
+            </div>
+            <svg class="profile-chevron" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></svg>
+          </button>
+          <div class="profile-notices" id="profileNotices">
+            <button type="button" class="profile-notice" data-forum="conversations" title="Unread conversations">
+              <span>DMs</span><b id="noticeConversations">0</b>
+            </button>
+            <button type="button" class="profile-notice" data-forum="alerts" title="Unread alerts">
+              <span>Alerts</span><b id="noticeAlerts">0</b>
+            </button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="pageEyebrow">SCRIPTS</p>
+          <h1 id="pageTitle">Scripts</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-btn" title="Refresh" id="refreshBtn">
+            <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.34 5.66L20 19v-6h-6l2.25 2.25A6 6 0 1 1 18 11h2Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="config" class="tab-panel active">
+        <article class="config-protect">
+          <div>
+            <strong>Protection</strong>
+            <small>FC2 solution level for this Constelia account</small>
+          </div>
+          <select id="protectionSelect" disabled>
+            <option value="0">Standard (usermode)</option>
+            <option value="1">IPC/Zombie</option>
+            <option value="2">Kernel Mode Protection</option>
+            <option value="3">Minimum (Usermode)</option>
+            <option value="4">Minimum (Kernel)</option>
+            <option value="5">Rootlink</option>
+          </select>
+        </article>
+        <label class="setting-toggle config-autosave">
+          <span>Auto save</span>
+          <input type="checkbox" data-setting="scriptAutoSave"><i></i>
+        </label>
+        <div class="config-toolbar">
+          <div class="segmented" id="configMode">
+            <button type="button" class="active" data-config-tab="scripts">Enabled Scripts</button>
+            <button type="button" data-config-tab="libs">Enabled Libraries</button>
+            <button type="button" data-config-tab="cloud">Cloud</button>
+            <button type="button" data-config-tab="hidden" id="configHiddenTab" hidden>Hidden</button>
+          </div>
+          <p class="config-meta" id="configMeta">Loading configuration…</p>
+        </div>
+        <div class="config-sub active" data-config-panel="scripts" id="configScripts"></div>
+        <div class="config-sub" data-config-panel="libs" id="configLibs"></div>
+        <div class="config-sub" data-config-panel="cloud" id="configCloud">
+          <div class="config-cloud-bar">
+            <input id="cloudSearch" type="search" placeholder="Search by name, id, author, or category" autocomplete="off">
+            <div class="config-cloud-mid">
+              <select id="cloudCategory">
+                <option value="">All categories</option>
+              </select>
+              <label class="setting-toggle config-cloud-sort config-cloud-libs" title="Hide dependency and library scripts">
+                <span>Hide libraries</span>
+                <input type="checkbox" data-setting="cloudHideLibraries" aria-label="Hide libraries and dependencies"><i></i>
+              </label>
+            </div>
+            <label class="setting-toggle config-cloud-sort" title="Hide categories and sort every script by how many people use it">
+              <span>Popularity</span>
+              <input type="checkbox" data-setting="cloudSortPopular" aria-label="Sort cloud scripts by popularity"><i></i>
+            </label>
+          </div>
+          <div id="configCloudList"></div>
+        </div>
+        <div class="config-sub" data-config-panel="hidden" id="configHidden"></div>
+      </section>
+
+      <section id="loot" class="tab-panel">
+        <div class="loot-layout">
+          <article class="loot-status">
+            <div class="loot-status-head">
+              <div class="loot-status-copy">
+                <p class="eyebrow">ABUNDANCE OF JUPITER</p>
+                <div class="loot-badge cooldown" id="lootReadyBadge">Checking loot…</div>
+              </div>
+              <label class="setting-toggle loot-sim-toggle">
+                <span><strong>Simulate roll</strong><small>Preview a prize without consuming it</small></span>
+                <input type="checkbox" data-setting="simulateLoot"><i></i>
+              </label>
+            </div>
+            <div class="loot-times">
+              <div><span>Last roll</span><strong id="lootLastRoll">—</strong></div>
+              <div><span>Next roll</span><strong id="lootNextRoll">—</strong></div>
+            </div>
+          </article>
+
+          <article class="loot-stage" id="lootStage">
+            <div class="loot-crate" id="lootCrate">
+              <div class="crate-lid"><i></i></div>
+              <div class="crate-body"><span></span></div>
+            </div>
+            <div class="loot-case">
+              <div class="loot-marker"></div>
+              <div class="loot-window">
+                <div class="loot-track" id="lootTrack"></div>
+              </div>
+            </div>
+            <button type="button" class="loot-roll-btn" id="rollLootBtn" disabled>Roll loot</button>
+            <p class="loot-result" id="lootResult">Open a crate when loot is ready, or turn on Simulate roll to preview.</p>
+          </article>
+
+          <article class="loot-history" id="lootHistory">
+            <div class="loot-history-head">
+              <p class="eyebrow">ROLL HISTORY</p>
+              <span id="lootHistoryCount">0 rolls</span>
+            </div>
+            <div class="loot-history-list" id="lootHistoryList">
+              <p class="loot-history-empty">No rolls yet. Open a crate to start a history.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="quests" class="tab-panel">
+        <div class="quest-layout">
+          <p class="quest-summary" id="questSummary">Loading quests…</p>
+          <div class="quest-split">
+            <article class="quest-col">
+              <div class="quest-col-head">
+                <h2>Daily</h2>
+                <p id="questDailyMeta">Loading…</p>
+              </div>
+              <div class="quest-list" id="questDaily"></div>
+            </article>
+            <article class="quest-col">
+              <div class="quest-col-head">
+                <h2>Weekly</h2>
+                <p id="questWeeklyMeta">Loading…</p>
+              </div>
+              <div class="quest-list" id="questWeekly"></div>
+            </article>
+          </div>
+          <details class="quest-fold" id="questCompletedFold">
+            <summary>
+              <span>Completed quests</span>
+              <b id="questCompletedCount">0</b>
+            </summary>
+            <div class="quest-list is-history" id="questCompleted"></div>
+          </details>
+          <details class="quest-fold" id="questExpiredFold">
+            <summary>
+              <span>Expired quests</span>
+              <b id="questExpiredCount">0</b>
+            </summary>
+            <div class="quest-list is-history" id="questExpired"></div>
+          </details>
+        </div>
+      </section>
+
+      <section id="xp" class="tab-panel">
+        <div class="xp-layout">
+          <p class="quest-summary" id="xpSummary">Loading XP history…</p>
+          <div class="xp-list" id="xpList"></div>
+        </div>
+      </section>
+
+      <section id="board" class="tab-panel">
+        <div class="board-toolbar">
+          <div>
+            <p class="eyebrow">CONSTELIA</p>
+            <h2>XP leaderboard</h2>
+            <p id="boardMeta">Loading community ranks…</p>
+          </div>
+        </div>
+        <div class="board-table" id="boardTable"></div>
+      </section>
+
+      <section id="logs" class="tab-panel">
+        <div class="logs-toolbar">
+          <div>
+            <p class="eyebrow">OMEGA PROCESS</p>
+            <h2>Live session</h2>
+            <p id="logsPath">Looking for last_session log…</p>
+          </div>
+          <div class="logs-tools">
+            <input id="logsFilter" type="search" placeholder="Filter lines" autocomplete="off">
+            <button type="button" class="reset-btn" id="logsFollow" aria-pressed="true">Follow</button>
+            <button type="button" class="reset-btn" id="logsClear">Clear</button>
+            <button type="button" class="reset-btn logs-cog" id="logsSettings" title="Log settings" aria-label="Log settings">
+              <svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.95 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3v-4h.08A1.7 1.7 0 0 0 4.6 8.95a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 8.95 4.6 1.7 1.7 0 0 0 9.98 3H14v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03H21v4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+            </button>
+            <span class="logs-live" id="logsLive" hidden><i></i>LIVE</span>
+          </div>
+        </div>
+        <div class="logs-view" id="logsView" tabindex="0"></div>
+      </section>
+
+      <section class="tab-panel" id="inventory">
+        <div class="csi-shell" id="csiShell">
+          <header class="csi-hero">
+            <div class="csi-hero-bg" aria-hidden="true"><i></i><i></i></div>
+            <div class="csi-hero-top">
+              <div class="csi-profile">
+                <span class="csi-avatar" id="csiAvatarWrap"><img id="csiAvatar" alt="" draggable="false" /></span>
+                <div class="csi-profile-copy">
+                  <p class="eyebrow">STEAM INVENTORY</p>
+                  <h2 id="csiPersona">Your inventory</h2>
+                  <small id="csiUpdated">Not loaded yet</small>
+                </div>
+              </div>
+              <div class="csi-hero-actions">
+                <button type="button" class="csi-btn csi-btn-ghost" id="csiAddPricing" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.4 4.5 3.2-2 3.3-4.5 3.3-4.5-1.4-4.5-3.1" /></svg>
+                  <span>Add prices</span>
+                </button>
+                <button type="button" class="csi-btn" id="csiRefresh">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+            <div class="csi-stats">
+              <div class="csi-stat csi-stat-value">
+                <span>Est. value</span>
+                <strong id="csiValue">&mdash;</strong>
+                <small id="csiValueNote">&nbsp;</small>
+              </div>
+              <div class="csi-stat"><span>Items</span><strong id="csiCount">&mdash;</strong><small id="csiCountNote">&nbsp;</small></div>
+              <div class="csi-stat"><span>Tradable</span><strong id="csiTradable">&mdash;</strong><small id="csiTradableNote">&nbsp;</small></div>
+              <button type="button" class="csi-stat csi-stat-top" id="csiTop" disabled>
+                <span>Top item</span>
+                <strong id="csiTopName">&mdash;</strong>
+                <small id="csiTopNote">&nbsp;</small>
+                <img id="csiTopArt" alt="" draggable="false" hidden />
+              </button>
+            </div>
+            <div class="csi-mix" id="csiMix" hidden>
+              <div class="csi-mix-bar" id="csiMixBar"></div>
+              <div class="csi-mix-legend" id="csiMixLegend"></div>
+            </div>
+          </header>
+
+          <div class="csi-toolbar">
+            <div class="csi-cats" id="csiCats" role="tablist" aria-label="Item type"><i class="csi-glider" aria-hidden="true"></i></div>
+            <div class="csi-tools">
+              <label class="csi-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></svg>
+                <input id="csiSearch" type="text" placeholder="Search items" autocomplete="off" spellcheck="false" />
+                <kbd>/</kbd>
+              </label>
+              <div class="csi-drop" id="csiSortDrop">
+                <button type="button" class="csi-btn csi-btn-ghost csi-drop-btn" id="csiSortBtn" aria-haspopup="listbox" aria-expanded="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5" /></svg>
+                  <span id="csiSortLabel">Rarity</span>
+                </button>
+                <div class="csi-drop-menu" id="csiSortMenu" role="listbox" hidden></div>
+              </div>
+              <button type="button" class="csi-btn csi-btn-ghost" id="csiFilterBtn" aria-expanded="false" aria-controls="csiFilters">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
+                Filters<b id="csiFilterCount" hidden></b>
+              </button>
+            </div>
+          </div>
+
+          <div class="csi-filters" id="csiFilters" hidden>
+            <div class="csi-filter-group">
+              <p>Rarity</p>
+              <div class="csi-rarities" id="csiRarities"></div>
+            </div>
+            <div class="csi-filter-group">
+              <p>Trade</p>
+              <div class="segmented csi-seg" id="csiTradeSeg">
+                <button type="button" data-trade="any" class="active">Any</button>
+                <button type="button" data-trade="tradable">Tradable</button>
+                <button type="button" data-trade="locked">Locked</button>
+              </div>
+            </div>
+            <div class="csi-filter-group">
+              <p>Show only</p>
+              <div class="csi-flags" id="csiFlags">
+                <button type="button" class="csi-flag" data-flag="statTrak">StatTrak</button>
+                <button type="button" class="csi-flag" data-flag="souvenir">Souvenir</button>
+                <button type="button" class="csi-flag" data-flag="stickers">Stickers applied</button>
+                <button type="button" class="csi-flag" data-flag="nametag">Name tag</button>
+              </div>
+            </div>
+            <div class="csi-filter-group csi-filter-view">
+              <p>View</p>
+              <label class="csi-switch"><input type="checkbox" id="csiStack" checked /><i></i><span>Stack duplicates</span></label>
+              <label class="csi-size"><span>Card size</span><input type="range" id="csiSize" min="130" max="230" step="10" value="170" /></label>
+              <button type="button" class="text-btn csi-clear" id="csiClear">Clear filters</button>
+            </div>
+          </div>
+
+          <p class="csi-status" id="csiStatus"></p>
+          <div class="csi-grid" id="csiGrid" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="stats">
+        <div class="cst-shell" id="cstShell">
+          <header class="cst-hero">
+            <div class="cst-hero-bg" aria-hidden="true"><i></i><i></i></div>
+            <div class="cst-hero-top">
+              <div class="cst-profile">
+                <span class="cst-avatar" id="cstAvatarWrap"><img id="cstAvatar" alt="" draggable="false" /></span>
+                <div class="cst-profile-copy">
+                  <p class="eyebrow">CS2 STATS</p>
+                  <h2 id="cstName">Your stats</h2>
+                  <small id="cstMeta">Not loaded yet</small>
+                </div>
+              </div>
+              <div class="cst-hero-actions">
+                <button type="button" class="cst-leetify-link" id="cstViewProfile" hidden>View on Leetify</button>
+                <button type="button" class="csi-btn" id="cstRefresh">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7" /><path d="M20 4v7h-7" /></svg>
+                  <span>Refresh</span>
+                </button>
+              </div>
+            </div>
+            <div class="cst-ranks" id="cstRanks"></div>
+            <div class="cst-bans" id="cstBans" hidden></div>
+          </header>
+
+          <div class="cst-body" id="cstBody">
+            <article class="cst-card">
+              <div class="cst-card-head"><div><p class="eyebrow">COMPETITIVE</p><h3>Map ranks</h3></div></div>
+              <div class="cst-maps" id="cstMaps"></div>
+            </article>
+            <div class="cst-grid">
+              <article class="cst-card cst-ratings-card">
+                <div class="cst-card-head"><div><p class="eyebrow">LEETIFY</p><h3>Ratings</h3></div></div>
+                <div class="cst-ratings" id="cstRatings"></div>
+              </article>
+              <article class="cst-card cst-form-card">
+                <div class="cst-card-head">
+                  <div><p class="eyebrow">LAST MATCHES</p><h3>Recent form</h3></div>
+                  <div class="cst-form-summary" id="cstFormSummary"></div>
+                </div>
+                <div class="cst-form" id="cstForm"></div>
+                <div class="cst-form-tip" id="cstFormTip" hidden></div>
+              </article>
+            </div>
+            <article class="cst-card">
+              <div class="cst-card-head"><div><p class="eyebrow">LIFETIME</p><h3>Performance</h3></div></div>
+              <div class="cst-perf" id="cstPerf"></div>
+            </article>
+            <article class="cst-card">
+              <div class="cst-card-head">
+                <div><p class="eyebrow">HISTORY</p><h3>Recent matches</h3></div>
+                <div class="segmented cst-seg" id="cstMatchSeg">
+                  <button type="button" data-src="all" class="active">All</button>
+                  <button type="button" data-src="premier">Premier</button>
+                  <button type="button" data-src="competitive">Competitive</button>
+                  <button type="button" data-src="other">Other</button>
+                </div>
+              </div>
+              <div class="cst-matches" id="cstMatches"></div>
+              <button type="button" class="cst-more" id="cstMore" hidden>Show more</button>
+            </article>
+          </div>
+
+          <div class="cst-empty" id="cstEmpty" hidden></div>
+
+          <footer class="cst-foot">
+            <button type="button" class="cst-attrib" id="cstAttrib" data-link="https://leetify.com/" aria-label="Data Provided by Leetify">
+              <img id="cstAttribLogo" alt="Data Provided by Leetify" draggable="false" hidden />
+              <span id="cstAttribText">Data Provided by Leetify</span>
+            </button>
+          </footer>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="grenades">
+        <div id="grenMaps"></div>
+        <div id="grenList" hidden></div>
+        <div id="grenEditor" hidden></div>
+      </section>
+
+      <section id="settings" class="tab-panel">
+        <div class="settings-heading">
+          <div><p class="eyebrow">PERSONALIZE OMEGADASH</p><h2>Settings</h2><p>Configure appearance, Constelia key, and desktop behavior.</p></div>
+          <button class="reset-btn" id="resetSettings">Reset defaults</button>
+        </div>
+
+        <div class="settings-grid">
+          <article class="settings-card theme-card-wide">
+            <div class="settings-card-head"><div><span class="settings-icon">✦</span><div><h3>Appearance</h3><p>Choose a visual theme. Changes apply instantly.</p></div></div></div>
+            <div class="theme-group">
+              <p class="theme-group-label">Static</p>
+              <div class="theme-picker">
+                <button class="theme-option" data-theme="omega">
+                  <span class="theme-preview omega-preview"><i></i><b></b></span>
+                  <strong>Omega</strong><small>Signature green</small><em>✓</em>
+                </button>
+                <button class="theme-option" data-theme="neon">
+                  <span class="theme-preview neon-preview"><i></i><b></b></span>
+                  <strong>Neon</strong><small>Cyber magenta</small><em>✓</em>
+                </button>
+                <button class="theme-option" data-theme="aurora">
+                  <span class="theme-preview aurora-preview"><i></i><b></b></span>
+                  <strong>Aurora</strong><small>Blue-violet gradient</small><em>✓</em>
+                </button>
+                <button class="theme-option" data-theme="ember">
+                  <span class="theme-preview ember-preview"><i></i><b></b></span>
+                  <strong>Ember</strong><small>Warm sunset</small><em>✓</em>
+                </button>
+                <button class="theme-option" data-theme="violet">
+                  <span class="theme-preview violet-preview"><i></i><b></b></span>
+                  <strong>Violet</strong><small>Royal purple</small><em>✓</em>
+                </button>
+                <div class="theme-option-wrap">
+                  <button type="button" class="theme-option" data-theme="custom" id="customStaticTheme">
+                    <span class="theme-preview custom-preview" id="customStaticPreview"><i></i><b></b></span>
+                    <strong id="customStaticName">Custom</strong><small>Your colors</small><em>✓</em>
+                  </button>
+                  <button type="button" class="theme-edit" data-edit-theme="custom" title="Edit theme" aria-label="Edit custom theme">
+                    <svg viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5l-4.5-4.5L4 15.5V20Z"/><path d="M13.5 6 17 9.5"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <label class="setting-toggle" id="staticGradientRow">
+              <span><strong>Accent gradients</strong><small>Fill buttons and bars with the theme gradient</small></span>
+              <input type="checkbox" data-setting="staticGradients"><i></i>
+            </label>
+            <div class="theme-group">
+              <p class="theme-group-label">Animated</p>
+              <div class="theme-picker">
+                <button class="theme-option" data-theme="prism">
+                  <span class="theme-preview prism-preview"><i></i><b></b></span>
+                  <strong>Prism</strong><small>Purple to blue</small><em>✓</em>
+                </button>
+                <button class="theme-option" data-theme="spectrum">
+                  <span class="theme-preview spectrum-preview"><i></i><b></b></span>
+                  <strong>Spectrum</strong><small>Full RGB cycle</small><em>✓</em>
+                </button>
+                <button class="theme-option" data-theme="magma">
+                  <span class="theme-preview magma-preview"><i></i><b></b></span>
+                  <strong>Magma</strong><small>Lava pulse</small><em>✓</em>
+                </button>
+                <button class="theme-option" data-theme="tide">
+                  <span class="theme-preview tide-preview"><i></i><b></b></span>
+                  <strong>Tide</strong><small>Ocean shift</small><em>✓</em>
+                </button>
+                <button class="theme-option" data-theme="voltage">
+                  <span class="theme-preview voltage-preview"><i></i><b></b></span>
+                  <strong>Voltage</strong><small>Electric surge</small><em>✓</em>
+                </button>
+                <div class="theme-option-wrap">
+                  <button type="button" class="theme-option" data-theme="custom-anim" id="customAnimTheme">
+                    <span class="theme-preview custom-anim-preview" id="customAnimPreview"><i></i><b></b></span>
+                    <strong id="customAnimName">Custom</strong><small>Your animation</small><em>✓</em>
+                  </button>
+                  <button type="button" class="theme-edit" data-edit-theme="custom-anim" title="Edit theme" aria-label="Edit custom animated theme">
+                    <svg viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5l-4.5-4.5L4 15.5V20Z"/><path d="M13.5 6 17 9.5"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <label class="setting-row" id="themeSpeedRow">
+              <span><strong>Animation speed</strong><small>How fast animated themes shift color</small></span>
+              <output id="themeSpeedValue">1.0×</output>
+              <input id="themeSpeed" type="range" min="1" max="10" step="1" value="5">
+            </label>
+            <div class="theme-group" id="bgFxGroup">
+              <p class="theme-group-label">Interactive background</p>
+              <div class="theme-picker bg-fx-picker">
+                <button type="button" class="theme-option" data-bg-fx="off">
+                  <span class="bg-fx-preview bg-fx-preview-off" aria-hidden="true"></span>
+                  <strong>Off</strong><small>No motion</small><em>✓</em>
+                </button>
+                <div class="theme-option-wrap">
+                  <button type="button" class="theme-option" data-bg-fx="particles">
+                    <span class="bg-fx-preview bg-fx-preview-particles" aria-hidden="true"></span>
+                    <strong>Particles</strong><small>Follow the cursor</small><em>✓</em>
+                  </button>
+                  <button type="button" class="theme-edit" data-edit-bg-fx="particles" title="Edit particles" aria-label="Edit particles">
+                    <svg viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5l-4.5-4.5L4 15.5V20Z"/><path d="M13.5 6 17 9.5"/></svg>
+                  </button>
+                </div>
+                <div class="theme-option-wrap">
+                  <button type="button" class="theme-option" data-bg-fx="neural">
+                    <span class="bg-fx-preview bg-fx-preview-neural" aria-hidden="true"></span>
+                    <strong>Neural</strong><small>Linked nodes</small><em>✓</em>
+                  </button>
+                  <button type="button" class="theme-edit" data-edit-bg-fx="neural" title="Edit neural" aria-label="Edit neural">
+                    <svg viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5l-4.5-4.5L4 15.5V20Z"/><path d="M13.5 6 17 9.5"/></svg>
+                  </button>
+                </div>
+                <div class="theme-option-wrap">
+                  <button type="button" class="theme-option" data-bg-fx="mesh">
+                    <span class="bg-fx-preview bg-fx-preview-mesh" aria-hidden="true"></span>
+                    <strong>Mesh</strong><small>Warp grid</small><em>✓</em>
+                  </button>
+                  <button type="button" class="theme-edit" data-edit-bg-fx="mesh" title="Edit mesh" aria-label="Edit mesh">
+                    <svg viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5l-4.5-4.5L4 15.5V20Z"/><path d="M13.5 6 17 9.5"/></svg>
+                  </button>
+                </div>
+                <div class="theme-option-wrap">
+                  <button type="button" class="theme-option" data-bg-fx="hive">
+                    <span class="bg-fx-preview bg-fx-preview-hive" aria-hidden="true"></span>
+                    <strong>Hive</strong><small>Hex grid</small><em>✓</em>
+                  </button>
+                  <button type="button" class="theme-edit" data-edit-bg-fx="hive" title="Edit hive" aria-label="Edit hive">
+                    <svg viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5l-4.5-4.5L4 15.5V20Z"/><path d="M13.5 6 17 9.5"/></svg>
+                  </button>
+                </div>
+                <div class="theme-option-wrap">
+                  <button type="button" class="theme-option" data-bg-fx="stars">
+                    <span class="bg-fx-preview bg-fx-preview-stars" aria-hidden="true"></span>
+                    <strong>Stars</strong><small>Night sky</small><em>✓</em>
+                  </button>
+                  <button type="button" class="theme-edit" data-edit-bg-fx="stars" title="Edit stars" aria-label="Edit stars">
+                    <svg viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5l-4.5-4.5L4 15.5V20Z"/><path d="M13.5 6 17 9.5"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <label class="setting-toggle"><span><strong>Alternative navigation</strong><small>Use a floating top bar instead of the sidebar</small></span><input type="checkbox" data-setting="altNav"><i></i></label>
+            <label class="setting-toggle"><span><strong>Compact navigation</strong><small>Collapse the menu to icons</small></span><input type="checkbox" data-setting="compactNav"><i></i></label>
+            <label class="setting-toggle"><span><strong>Auto-hide navigation</strong><small>Tuck the menu away and show it when you hover the edge</small></span><input type="checkbox" data-setting="autoHideNav"><i></i></label>
+            <label class="setting-toggle"><span><strong>Reduce motion</strong><small>Disable interface animations</small></span><input type="checkbox" data-setting="reduceMotion"><i></i></label>
+            <div class="setting-frost">
+              <span><strong>Frosted glass navigation</strong><small>Blur the menu over the page on the sidebar and the top bar</small></span>
+              <button type="button" class="theme-edit frost-edit-btn" id="frostNavEdit" title="Edit frost strength" aria-label="Edit frost strength">
+                <svg viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5l-4.5-4.5L4 15.5V20Z"/><path d="M13.5 6 17 9.5"/></svg>
+              </button>
+              <label class="setting-toggle frost-switch"><input type="checkbox" checked data-setting="frostNav"><i></i></label>
+            </div>
+          </article>
+
+          <article class="settings-card theme-card-wide csi-settings-card">
+            <div class="settings-card-head">
+              <div>
+                <span class="settings-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4" /><path d="m10.8 12.2 8.7-8.7M16.5 6.5l2.5 2.5M14 9l2 2" /></svg>
+                </span>
+                <div>
+                  <h3>Accounts &amp; API keys</h3>
+                  <p>Your Constelia, CSFloat and Leetify keys, plus the Steam sign-in for the CS2 tabs. Everything stays on this PC — the app does not read license.dat.</p>
+                </div>
+              </div>
+            </div>
+            <div class="csi-account" id="csiAccount">
+              <span class="csi-account-avatar"><img id="csiAccountAvatar" alt="" draggable="false" /></span>
+              <span class="csi-account-copy">
+                <strong id="csiAccountName">Steam</strong>
+                <small id="csiAccountMeta">Not signed in</small>
+              </span>
+              <button type="button" class="reset-btn" id="csiAccountBtn">Sign in</button>
+            </div>
+            <div class="csi-keys-row">
+              <span>
+                <strong>API keys</strong>
+                <small id="csiKeysSummary">No keys saved</small>
+              </span>
+              <button type="button" class="settings-save" id="csiManageKeys">Manage API keys</button>
+            </div>
+          </article>
+
+          <article class="settings-card theme-card-wide">
+            <div class="settings-card-head"><div><span class="settings-icon">⌘</span><div><h3>Desktop</h3><p>Native app preferences.</p></div></div></div>
+            <label class="setting-toggle"><span><strong>Fullscreen maximize</strong><small>Cover the taskbar when the window is maximized</small></span><input type="checkbox" checked data-setting="fullscreenMaximize"><i></i></label>
+            <label class="setting-toggle"><span><strong>Always on top</strong><small>Keep the dashboard above other windows, including a fullscreen game</small></span><input type="checkbox" checked data-setting="menuAlwaysOnTop"><i></i></label>
+            <label class="setting-row"><span><strong>Toggle key</strong><small>Press it anywhere to show or hide the dashboard. Showing it also hands the mouse back from a fullscreen game.</small></span><button type="button" class="bind-btn" id="menuHotkey" data-bind="menuHotkey">insert</button></label>
+            <label class="setting-toggle"><span><strong>Restart Omega on rootlink stall</strong><small>If rootlink stays pending and the log dies on no supported title, close Omega and start earthbound again</small></span><input type="checkbox" checked data-setting="omegaRestartOnStall"><i></i></label>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"><span>✓</span><p>Saved</p></div>
+  <div id="scriptEditor" class="guide-overlay script-editor" hidden>
+    <div class="guide-panel" role="dialog" aria-modal="true" aria-labelledby="scriptEditorTitle">
+      <header class="guide-bar">
+        <button type="button" class="guide-back" id="scriptEditorBack">
+          <svg viewBox="0 0 24 24"><path d="M15 6 9 12l6 6"/></svg>
+          Back
+        </button>
+        <h2 id="scriptEditorTitle">Edit script</h2>
+        <button type="button" class="guide-x" id="scriptEditorClose" aria-label="Close">
+          <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg>
+        </button>
+      </header>
+      <div class="guide-body" id="scriptEditorBody"></div>
+      <footer class="script-edit-bar">
+        <p class="script-edit-note">Reset restores the first saved copy and pushes it to Omega.</p>
+        <button type="button" class="reset-btn" id="scriptEditorReset">Reset</button>
+        <button type="button" class="settings-save" id="scriptEditorSave">Save</button>
+      </footer>
+    </div>
+  </div>
+  <div id="scriptColorPicker" class="color-picker" hidden role="dialog" aria-label="Color picker">
+    <div class="color-picker-sv" id="colorPickerSv" tabindex="0" role="slider" aria-label="Saturation and brightness">
+      <i class="color-picker-sv-thumb" id="colorPickerSvThumb"></i>
+    </div>
+    <div class="color-picker-tools">
+      <button type="button" class="color-picker-drop" id="colorPickerDrop" title="Pick from screen" aria-label="Pick from screen">
+        <svg viewBox="0 0 24 24"><path d="m16.5 3.5 4 4L8 20H4v-4L16.5 3.5Z"/><path d="m14 6 4 4"/><path d="M4 20h.01"/></svg>
+      </button>
+      <div class="color-picker-sliders">
+        <div class="color-picker-hue" id="colorPickerHue" role="slider" aria-label="Hue"><i id="colorPickerHueThumb"></i></div>
+        <div class="color-picker-alpha" id="colorPickerAlpha" role="slider" aria-label="Opacity"><i id="colorPickerAlphaThumb"></i></div>
+      </div>
+    </div>
+    <div class="color-picker-values">
+      <span class="color-picker-fmt">HEX</span>
+      <label class="color-picker-hex">
+        <input id="colorPickerHex" spellcheck="false" maxlength="8" autocomplete="off" aria-label="Hex color">
+        <button type="button" id="colorPickerCopy" title="Copy" aria-label="Copy color">
+          <svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>
+        </button>
+      </label>
+      <output class="color-picker-alpha-val" id="colorPickerAlphaVal">100%</output>
+    </div>
+    <div class="color-picker-slots" id="colorPickerSlots"></div>
+    <p class="color-picker-hint">Click a slot to use it. Click empty or hold a slot to save.</p>
+  </div>
+  <div id="scriptKeybindM" class="script-pop" hidden role="dialog" aria-label="Keybind">
+    <p class="eyebrow">KEYBIND</p>
+    <button type="button" class="script-key-btn" id="keybindMKey">Set key</button>
+    <label class="script-pop-mode">
+      <span>Mode</span>
+      <select id="keybindMMode">
+        <option value="toggle">toggle</option>
+        <option value="hold">hold</option>
+      </select>
+    </label>
+  </div>
+  <div id="scriptCurvePop" class="script-pop script-curve-pop" hidden role="dialog" aria-label="Curve">
+    <p class="eyebrow">CURVE</p>
+    <div class="script-curve-grid" id="scriptCurveGrid"></div>
+  </div>
+  <div id="scriptMultiMenu" class="ui-select-menu script-multi-menu" hidden></div>
+  <div id="themeEditor" class="confirm-overlay log-set-overlay" hidden>
+    <div class="confirm-card log-set-card theme-edit-card" role="dialog" aria-modal="true" aria-labelledby="themeEditTitle">
+      <div class="confirm-head">
+        <span class="confirm-icon log-set-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5l-4.5-4.5L4 15.5V20Z"/><path d="M13.5 6 17 9.5"/></svg>
+        </span>
+        <div>
+          <p class="eyebrow">APPEARANCE</p>
+          <h3 id="themeEditTitle">Edit theme</h3>
+        </div>
+        <button type="button" class="reset-btn log-set-close" id="themeEditorClose">Close</button>
+      </div>
+      <label class="theme-edit-name">
+        <span>Name</span>
+        <input id="themeEditName" type="text" maxlength="18" autocomplete="off" spellcheck="false">
+      </label>
+      <p class="eyebrow theme-edit-colors-label">COLORS</p>
+      <div class="theme-edit-colors" id="themeEditColors">
+        <label class="theme-edit-color"><span>Primary</span><input type="color" class="log-color" data-theme-color="accent"></label>
+        <label class="theme-edit-color"><span>Secondary</span><input type="color" class="log-color" data-theme-color="accent2"></label>
+      </div>
+      <div id="themeEditGradientBlock">
+        <p class="log-set-hint" id="themeEditHint">Mix is where the colors meet. Fade is how soft that edge is. Angle rotates the gradient.</p>
+        <label class="theme-edit-slider">
+          <span>Mix <output id="themeEditGradientValue">50%</output></span>
+          <input id="themeEditGradient" type="range" min="0" max="100" step="1" value="50">
+        </label>
+        <label class="theme-edit-slider">
+          <span>Fade <output id="themeEditFadeValue">80%</output></span>
+          <input id="themeEditFade" type="range" min="0" max="100" step="1" value="80">
+        </label>
+        <label class="theme-edit-slider">
+          <span>Angle <output id="themeEditAngleValue">135°</output></span>
+          <input id="themeEditAngle" type="range" min="0" max="360" step="1" value="135">
+        </label>
+        <div class="theme-edit-grad-preview" id="themeEditGradPreview"></div>
+      </div>
+      <div class="theme-edit-anim" id="themeEditAnimRow" hidden>
+        <p class="eyebrow">MOTION</p>
+        <div class="segmented" id="themeEditAnimMode">
+          <button type="button" data-anim-mode="rgb" class="active">RGB cycle</button>
+          <button type="button" data-anim-mode="fade">Fade</button>
+        </div>
+        <p class="log-set-hint">RGB cycle walks the hues between the two colors, then back. Fade pulses one color, then the other.</p>
+      </div>
+    </div>
+  </div>
+  <div id="bgFxEditor" class="confirm-overlay log-set-overlay" hidden>
+    <div class="confirm-card log-set-card theme-edit-card" role="dialog" aria-modal="true" aria-labelledby="bgFxEditTitle">
+      <div class="confirm-head">
+        <span class="confirm-icon log-set-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5l-4.5-4.5L4 15.5V20Z"/><path d="M13.5 6 17 9.5"/></svg>
+        </span>
+        <div>
+          <p class="eyebrow">BACKGROUND</p>
+          <h3 id="bgFxEditTitle">Edit background</h3>
+        </div>
+        <button type="button" class="reset-btn log-set-close" id="bgFxEditorClose">Close</button>
+      </div>
+      <p class="log-set-hint" id="bgFxEditHint">Tune how this background moves and reacts to the cursor.</p>
+      <div class="bg-fx-edit-scroll">
+        <div id="bgFxEditFields"></div>
+      </div>
+      <div class="confirm-actions">
+        <button type="button" class="reset-btn" id="bgFxEditReset">Reset</button>
+      </div>
+    </div>
+  </div>
+  <div id="frostNavEditor" class="confirm-overlay log-set-overlay" hidden>
+    <div class="confirm-card log-set-card theme-edit-card frost-edit-card" role="dialog" aria-modal="true" aria-labelledby="frostEditTitle">
+      <div class="confirm-head">
+        <span class="confirm-icon log-set-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 20h4.5L19 9.5l-4.5-4.5L4 15.5V20Z"/><path d="M13.5 6 17 9.5"/></svg>
+        </span>
+        <div>
+          <p class="eyebrow">NAVIGATION</p>
+          <h3 id="frostEditTitle">Edit frost</h3>
+        </div>
+        <button type="button" class="reset-btn log-set-close" id="frostNavEditorClose">Close</button>
+      </div>
+      <p class="log-set-hint">How strongly frost blurs the page behind the menu, and logs if enabled.</p>
+      <label class="theme-edit-slider">
+        <span>Strength <output id="frostStrengthValue">8</output></span>
+        <input id="frostStrength" type="range" min="1" max="10" step="1" value="8">
+      </label>
+      <label class="setting-toggle frost-edit-toggle">
+        <span><strong>Frosted logs</strong><small>Blur the session log the same way as the menu</small></span>
+        <input type="checkbox" data-setting="frostLogs"><i></i>
+      </label>
+      <div class="confirm-actions">
+        <button type="button" class="reset-btn" id="frostNavEditReset">Reset</button>
+      </div>
+    </div>
+  </div>
+  <div id="logSettings" class="confirm-overlay log-set-overlay" hidden>
+    <div class="confirm-card log-set-card" role="dialog" aria-modal="true" aria-labelledby="logSetTitle">
+      <div class="confirm-head">
+        <span class="confirm-icon log-set-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.95 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3v-4h.08A1.7 1.7 0 0 0 4.6 8.95a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 8.95 4.6 1.7 1.7 0 0 0 9.98 3H14v.08a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.03H21v4h-.08A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+        </span>
+        <div>
+          <p class="eyebrow">LOGS</p>
+          <h3 id="logSetTitle">Log settings</h3>
+        </div>
+        <button type="button" class="reset-btn log-set-close" id="logSettingsClose">Close</button>
+      </div>
+
+      <div class="log-set-range">
+        <div class="log-set-range-head">
+          <div>
+            <p class="eyebrow">TIME RANGE</p>
+            <h4>Session window</h4>
+          </div>
+          <button type="button" class="reset-btn is-on" id="logRangeAll">All</button>
+        </div>
+        <div class="logs-dual" id="logDual">
+          <div class="logs-dual-track"><div class="logs-dual-fill" id="logDualFill"></div></div>
+          <input type="range" id="logRangeStart" min="0" max="1" value="0" step="1" aria-label="Start time">
+          <input type="range" id="logRangeEnd" min="0" max="1" value="1" step="1" aria-label="End time">
+        </div>
+        <div class="logs-range-times">
+          <span id="logRangeStartLabel">—</span>
+          <span id="logRangeStatus">All</span>
+          <span id="logRangeEndLabel">—</span>
+        </div>
+      </div>
+
+      <div class="log-set-export">
+        <div class="log-set-scripts-head">
+          <div>
+            <p class="eyebrow">EXPORT</p>
+            <h4>Visible log</h4>
+          </div>
+        </div>
+        <p class="log-set-hint">Uses the current filter, time range, and hidden scripts. HTML keeps colors and highlight. TXT is plain text.</p>
+        <div class="log-set-export-actions">
+          <button type="button" class="reset-btn" id="logExportHtml">Export HTML</button>
+          <button type="button" class="reset-btn" id="logExportTxt">Export TXT</button>
+        </div>
+      </div>
+
+      <div class="log-set-scripts">
+        <div class="log-set-scripts-head">
+          <div>
+            <p class="eyebrow">SCRIPTS</p>
+          </div>
+          <button type="button" class="reset-btn" id="logScriptsReset">Reset</button>
+        </div>
+        <p class="log-set-hint">Color the [script-name] tag. Highlight dims every other script. Hide removes it from the log. Click a log, or click and drag across several, to highlight those blocks.</p>
+        <div class="log-script-list" id="logScriptList"></div>
+      </div>
+    </div>
+  </div>
+  <div id="changelogPopup" class="confirm-overlay log-set-overlay" hidden>
+    <div class="confirm-card log-set-card changelog-card" role="dialog" aria-modal="true" aria-labelledby="changelogTitle">
+      <div class="confirm-head">
+        <span class="confirm-icon log-set-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 4h10v2H7V4Zm-2 4h14v14H5V8Zm4 3v2h6v-2H9Zm0 4v2h6v-2H9Z"/></svg>
+        </span>
+        <div>
+          <p class="eyebrow">CHANGELOG</p>
+          <h3 id="changelogTitle">Changelog</h3>
+        </div>
+        <button type="button" class="reset-btn log-set-close" id="changelogClose">Close</button>
+      </div>
+      <div class="changelog-body" id="changelogBody"></div>
+    </div>
+  </div>
+  <div id="logLinePop" class="log-line-pop" hidden role="dialog" aria-label="Highlight this log">
+    <p class="eyebrow" id="logLinePopKicker">THIS LOG</p>
+    <p class="log-line-pop-src" id="logLinePopSrc"></p>
+    <p class="log-line-pop-hint" id="logLinePopHint">Applies to the whole block, including wrapped lines from the same print.</p>
+    <div class="log-line-pop-actions">
+      <label class="log-hl-toggle" title="Highlight this log block">
+        <input type="checkbox" id="logLineHlOn">
+        <i></i>
+        <em>Highlight</em>
+      </label>
+      <button type="button" class="reset-btn log-line-copy" id="logLineCopy" title="Copy (Ctrl+C)">Copy</button>
+    </div>
+    <div class="log-line-pop-colors" id="logLinePopColors">
+      <button type="button" class="log-line-swatch" data-log-line-color="#ff4d5a" title="Red" aria-label="Red"></button>
+      <button type="button" class="log-line-swatch" data-log-line-color="#3dd68c" title="Green" aria-label="Green"></button>
+      <button type="button" class="log-line-swatch" data-log-line-color="#ff9a3d" title="Orange" aria-label="Orange"></button>
+      <input type="color" class="log-color" id="logLineColorPick" value="#ff9a3d" title="Custom color" aria-label="Custom highlight color">
+    </div>
+  </div>
+  <div id="omegaVersionPopup" class="confirm-overlay" hidden>
+    <div class="confirm-card omega-version-card" role="dialog" aria-modal="true" aria-labelledby="omegaVersionTitle">
+      <div class="confirm-head">
+        <span class="confirm-icon log-set-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 3.5 4.5 7.2v4.8c0 5 3.3 8.4 7.5 9.5 4.2-1.1 7.5-4.5 7.5-9.5V7.2L12 3.5Z"/><path d="M9.2 12.1 11 13.9l3.8-3.8"/></svg>
+        </span>
+        <h3 id="omegaVersionTitle">Omega</h3>
+      </div>
+      <dl class="omega-version-meta">
+        <div><dt>Name</dt><dd id="omegaVersionName">—</dd></div>
+        <div><dt>Version</dt><dd id="omegaVersionValue">—</dd></div>
+        <div><dt>last update</dt><dd id="omegaVersionUpdated">—</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div id="sessionPopup" class="confirm-overlay" hidden>
+    <div class="confirm-card session-card" role="dialog" aria-modal="true" aria-labelledby="sessionPopupTitle">
+      <div class="confirm-head">
+        <span class="confirm-icon log-set-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8"/></svg>
+        </span>
+        <h3 id="sessionPopupTitle">Session</h3>
+      </div>
+      <div class="session-popup-body" id="sessionPopupBody"></div>
+    </div>
+  </div>
+  <div id="boardUserPopup" class="confirm-overlay" hidden>
+    <div class="confirm-card board-user-card" role="dialog" aria-modal="true" aria-labelledby="boardUserTitle" aria-describedby="boardUserCopy">
+      <div class="confirm-head">
+        <span class="confirm-icon log-set-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm-7 8a7 7 0 0 1 14 0"/></svg>
+        </span>
+        <h3 id="boardUserTitle">Member</h3>
+      </div>
+      <p id="boardUserCopy">Open their Constelia profile or canvas.</p>
+      <div class="confirm-actions">
+        <button type="button" class="titlebar-launch" id="boardUserProfile">Profile</button>
+        <button type="button" class="titlebar-launch" id="boardUserCanvas">Canvas</button>
+      </div>
+    </div>
+  </div>
+  <div id="confirmModal" class="confirm-overlay" hidden>
+    <div class="confirm-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmCopy">
+      <div class="confirm-head">
+        <span class="confirm-icon" aria-hidden="true">!</span>
+        <div>
+          <p class="eyebrow" id="confirmKicker">CONFIRM</p>
+          <h3 id="confirmTitle">Are you sure?</h3>
+        </div>
+      </div>
+      <p id="confirmCopy">This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button type="button" class="reset-btn" id="confirmExtra" hidden>Continue without saving</button>
+        <button type="button" class="reset-btn" id="confirmCancel">Cancel</button>
+        <button type="button" class="danger-btn" id="confirmOk">Delete</button>
+      </div>
+    </div>
+  </div>
+  <div id="csiSetup" class="confirm-overlay csi-overlay" hidden>
+    <div class="confirm-card csi-setup-card" role="dialog" aria-modal="true" aria-labelledby="csiSetupTitle">
+      <ol class="csi-steps" id="csiSteps" aria-hidden="true">
+        <li data-step="steam"><i></i><span>Steam</span></li>
+        <li data-step="pricing"><i></i><span>Prices</span></li>
+        <li data-step="key"><i></i><span>Key</span></li>
+        <li data-step="leetify"><i></i><span>Leetify</span></li>
+      </ol>
+      <div class="csi-setup-stage" id="csiSetupStage">
+        <section class="csi-setup-pane" data-pane="steam">
+          <span class="csi-setup-icon csi-steam-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.2" /><circle cx="15.6" cy="9.2" r="2.6" /><circle cx="9" cy="15.4" r="1.9" /><path d="m10.6 14.3 3-3.2M3.6 13.6l3.8 1.6" /></svg>
+          </span>
+          <h3 id="csiSetupTitle">Sign in to Steam</h3>
+          <p>Argus reads your CS2 inventory straight from Steam, the same way the Steam website does. A Steam window will open for you to sign in. The sign-in is saved on this PC, so you only do this once.</p>
+          <p class="csi-setup-wait" id="csiSteamWait" hidden><i class="csi-spin" aria-hidden="true"></i>Waiting for you to sign in in the Steam window&hellip;</p>
+          <div class="confirm-actions">
+            <button type="button" class="reset-btn" data-setup="cancel">Cancel</button>
+            <button type="button" class="settings-save" data-setup="steam">Sign in with Steam</button>
+          </div>
+        </section>
+        <section class="csi-setup-pane" data-pane="pricing">
+          <span class="csi-setup-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.4 4.5 3.2-2 3.3-4.5 3.3-4.5-1.4-4.5-3.1" /></svg>
+          </span>
+          <h3>Show prices?</h3>
+          <p>Argus can estimate what each item and your whole inventory are worth, using the lowest CSFloat buy-now listing for that item and wear. This needs a free CSFloat API key.</p>
+          <p class="csi-setup-who" id="csiSetupWho"></p>
+          <div class="confirm-actions">
+            <button type="button" class="reset-btn" data-setup="no-pricing">No thanks</button>
+            <button type="button" class="settings-save" data-setup="yes-pricing">Yes, show prices</button>
+          </div>
+        </section>
+        <section class="csi-setup-pane" data-pane="leetify">
+          <span class="csi-setup-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3" /></svg>
+          </span>
+          <h3>Leetify API key <small class="csi-optional">Optional</small></h3>
+          <p>CS2 stats come from Leetify. They work without a key, but Leetify applies stricter rate limits. You can create a free key on the Leetify developer page and add it now or later in Settings.</p>
+          <div class="csi-key-input">
+            <input id="csiLeetifyKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Leetify key" />
+            <button type="button" class="csi-eye" data-eye="csiLeetifyKey" aria-label="Show key">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+            </button>
+          </div>
+          <p class="csi-setup-error" id="csiLeetifyError" hidden></p>
+          <button type="button" class="text-btn csi-get-key" data-link="https://leetify.com/app/developer">Open Leetify developer page &rarr;</button>
+          <div class="confirm-actions">
+            <button type="button" class="reset-btn" data-setup="skip-leetify">Skip</button>
+            <button type="button" class="settings-save" data-setup="save-leetify">Save key</button>
+          </div>
+        </section>
+        <section class="csi-setup-pane" data-pane="key">
+          <span class="csi-setup-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" /><path d="m10.8 12.2 8.7-8.7M16.5 6.5l2.5 2.5M14 9l2 2" /></svg>
+          </span>
+          <h3>CSFloat API key</h3>
+          <p>Open your CSFloat profile, go to the <b>Developer</b> tab, create a key, and paste it here. It is encrypted with your Windows account.</p>
+          <div class="csi-key-input">
+            <input id="csiSetupKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your CSFloat key" />
+            <button type="button" class="csi-eye" data-eye="csiSetupKey" aria-label="Show key">
+              <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></svg>
+            </button>
+          </div>
+          <p class="csi-setup-error" id="csiSetupError" hidden></p>
+          <button type="button" class="text-btn csi-get-key" data-link="https://csfloat.com/profile">Open CSFloat profile &rarr;</button>
+          <div class="confirm-actions">
+            <button type="button" class="reset-btn" data-setup="skip-key">Skip</button>
+            <button type="button" class="settings-save" data-setup="save-key">Save key</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div id="csiItem" class="confirm-overlay csi-overlay" hidden>
+    <div class="confirm-card csi-item-card" role="dialog" aria-modal="true" aria-labelledby="csiItemTitle">
+      <button type="button" class="csi-close" id="csiItemClose" aria-label="Close">
+        <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+      </button>
+      <div class="csi-item-body" id="csiItemBody"></div>
+    </div>
+  </div>
+
+  <div id="cstMatch" class="confirm-overlay csi-overlay" hidden>
+    <div class="confirm-card cst-match-card" role="dialog" aria-modal="true" aria-labelledby="cstMatchTitle">
+      <button type="button" class="csi-close" id="cstMatchClose" aria-label="Close">
+        <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+      </button>
+      <div class="cst-match-body" id="cstMatchBody"></div>
+    </div>
+  </div>
+
+  <div id="csiKeys" class="confirm-overlay csi-overlay" hidden>
+    <div class="confirm-card csi-keys-card" role="dialog" aria-modal="true" aria-labelledby="csiKeysTitle">
+      <div class="confirm-head">
+        <span class="confirm-icon log-set-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4" /><path d="m10.8 12.2 8.7-8.7M16.5 6.5l2.5 2.5M14 9l2 2" /></svg>
+        </span>
+        <div>
+          <p class="eyebrow">SETTINGS</p>
+          <h3 id="csiKeysTitle">API keys</h3>
+        </div>
+        <button type="button" class="csi-close" id="csiKeysClose" aria-label="Close">
+          <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+        </button>
+      </div>
+      <div class="csi-key-list" id="csiKeyList"></div>
+      <p class="csi-keys-foot">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" /></svg>
+        Keys are encrypted with Windows DPAPI and can only be read by your Windows account on this PC.
+      </p>
+    </div>
+  </div>
+  <script src="app.js"></script>
+  <script src="inventory.js"></script>
+  <script src="stats.js"></script>
+  <script src="grenade.js"></script>
+</body>
+</html>
