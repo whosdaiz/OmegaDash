@@ -7,7 +7,7 @@
     de_mills: "Mills", de_basalt: "Basalt", de_memento: "Memento", de_assembly: "Assembly", de_palais: "Palais",
     de_whistle: "Whistle", de_brewery: "Brewery", de_dogtown: "Dogtown", de_jura: "Jura", de_grail: "Grail",
     de_golden: "Golden", de_rooftop: "Rooftop", de_sanctum: "Sanctum", ar_shoots: "Shoots", ar_baggage: "Baggage",
-    ar_pool_day: "Pool Day",
+    ar_pool_day: "Pool Day", de_cbble: "Cobblestone",
   };
   const COMP_RANKS = [
     "Silver I", "Silver II", "Silver III", "Silver IV", "Silver Elite", "Silver Elite Master",
